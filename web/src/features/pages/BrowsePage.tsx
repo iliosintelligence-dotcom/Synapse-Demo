@@ -1,4 +1,5 @@
 "use client";
+import { ProximAd } from "@/features/ads/ProximAd";
 import { SUPABASE_URL as SUPABASE_URL_ENV, SUPABASE_KEY as SUPABASE_KEY_ENV } from "@/lib/supabase-env";
 /**
  * Your matches (React since 2026-10-24, was src/legacy/browse/inline-3.js).
@@ -407,6 +408,10 @@ export function BrowsePage() {
         <div className="grid" id="grid" aria-busy={loadingView ? "true" : undefined} onClick={onGrid}
           dangerouslySetInnerHTML={{ __html: loadingView ? skeletons : areaNote + cards(shown) }} />
         <div className="empty" role="status" aria-live="polite" hidden={!emptyBox}>{emptyBox}</div>
+        {/* Proxim ad spot under the listings (src/features/ads/ProximAd.tsx); shows nothing without NEXT_PUBLIC_PROXIM_API_KEY. */}
+        {!loadingView && shown.length > 0 && (
+          <ProximAd placement={process.env.NEXT_PUBLIC_PROXIM_PLACEMENT ?? "browse_feed"} screen="browse" style={{ maxWidth: 420, margin: "24px auto 8px" }} />
+        )}
       </div>
       <div className={"cmpbar" + (picked.size >= 2 ? " on" : "")} id="cmpbar" data-cnav-clear="">
         <span><b id="cmpCount">{picked.size}</b>{" selected"}</span>
