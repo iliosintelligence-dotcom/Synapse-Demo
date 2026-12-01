@@ -7,6 +7,7 @@ import { AfterHydration, type PageScript } from "@/legacy/AfterHydration";
 import { HomesFeed } from "./HomesFeed";
 import { ModeButton, LandingEffects, Goodbye } from "./LandingChrome";
 import { ShareHost } from "@/features/shared/ShareSheet";
+import { ProximAd } from "@/features/ads/ProximAd";
 
 const SCRIPTS: PageScript[] = [
 ];
@@ -59,6 +60,8 @@ export function IndexBody() {
       <main id="main" tabIndex="-1">
         <section className="hero">
           <div className="wrap">
+            {/* Proxim ad spot at the top of the home page (src/features/ads/ProximAd.tsx): the "home_screen" banner spot in the Proxim dashboard. Shows nothing without NEXT_PUBLIC_PROXIM_API_KEY. */}
+            <ProximAd placement={process.env.NEXT_PUBLIC_PROXIM_HOME_PLACEMENT ?? "home_screen"} screen="home" style={{ maxWidth: 420, margin: "0 auto 28px" }} />
             <h1 className="h1">
               {"Grow your agency. "}
               <em>
