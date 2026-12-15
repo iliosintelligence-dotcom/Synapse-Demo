@@ -9,6 +9,7 @@ import { SUPABASE_URL as SUPABASE_URL_ENV, SUPABASE_KEY as SUPABASE_KEY_ENV } fr
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Thumb } from "@/components/Thumb";
+import { showsVerified } from "@/shared/listingBadge";
 
 const URL_ = SUPABASE_URL_ENV;
 const KEY = SUPABASE_KEY_ENV;
@@ -83,7 +84,7 @@ function Card({ p, saved, onSave }: { p: Listing; saved: boolean; onSave: (id: s
       <a className="hf-link" href={"app/property.html?id=" + encodeURIComponent(p.id)} aria-label={title} />
       <div className={"img" + (broken ? " no-photo" : "")}>
         {img && !broken ? <Thumb src={img} loading="lazy" decoding="async" onError={() => setBroken(true)} /> : null}
-        {p.verification_status === "verified" ? <VerifiedStamp /> : null}
+        {showsVerified(p.verification_status) ? <VerifiedStamp /> : null}
         <button type="button" className={"hf-save" + (saved ? " on" : "")} aria-pressed={saved} aria-label={(saved ? "Remove from saved" : "Save") + " " + title}
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); onSave(p.id); }}>{saved ? "♥" : "♡"}</button>
         <button type="button" className="share" data-share={p.id} data-title={title} data-price={price} data-place={area} aria-label={"Share " + title}>

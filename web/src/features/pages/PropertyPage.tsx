@@ -18,6 +18,7 @@ import { flushSync } from "react-dom";
 import { usePageScripts } from "@/legacy/usePageScripts";
 import { Thumb } from "@/components/Thumb";
 import { seekToMiddle } from "@/lib/media";
+import { showsVerified } from "@/shared/listingBadge";
 
 /* eslint-disable @typescript-eslint/no-explicit-any, @next/next/no-location-assign-relative-destination */
 const SUPABASE_URL = SUPABASE_URL_ENV;
@@ -628,6 +629,7 @@ export function PropertyPage({ canvas }: { canvas: ReactNode }) {
 
   /* ── what the listing says ─────────────────────────────────────────── */
   const verified = !!P && P.verification_status === "verified";
+  const badge = !!P && showsVerified(P.verification_status);
   const facts: ReactNode[] = [];
   if (P) {
     const plural = (n: number, w: string) => w + (n === 1 ? "" : "s");
@@ -690,9 +692,9 @@ export function PropertyPage({ canvas }: { canvas: ReactNode }) {
       };
     }
     return {
-      bg: "rgba(0,0,0,0.06)", ring: verified ? "✓" : "—", head: verified ? "Verified by Synapse" : "Not yet verified",
+      bg: "rgba(0,0,0,0.06)", ring: badge ? "✓" : "—", head: verified ? "Verified by Synapse" : badge ? "Verified" : "Not yet verified",
       note: verified ? "Synapse verified this listing" + (P.verified_at ? " on " + fmtDate(P.verified_at) : "") + ". The individual check results are not published yet."
-        : "Listed by the agency. Synapse has not run its checks on this home yet.",
+        : badge ? "Listed by a verified agency." : "Listed by the agency. Synapse has not run its checks on this home yet.",
       rows: [] as any[],
     };
   })();
@@ -753,7 +755,7 @@ export function PropertyPage({ canvas }: { canvas: ReactNode }) {
     if (socialRef.current && agent) W().SynIcons.hydrate(socialRef.current);
   }, [scripts, nChecks, hasChecks, agent]);
 
-  const stamp = verified && scripts && W().SynStamp ? W().SynStamp.html({ land: true }) : "";
+  const stamp = badge && scripts && W().SynStamp ? W().SynStamp.html({ land: true }) : "";
   const disabled: Record<string, unknown> = fatal ? { "aria-disabled": "true" } : {};
 
   return (
@@ -813,10 +815,10 @@ export function PropertyPage({ canvas }: { canvas: ReactNode }) {
             <div className="facts" id="pvFacts">{facts}</div>
             {/* Verification, stated plainly either way: unverified is a fact the buyer is entitled to weigh, not a warning. */}
             <div className="pvtrust-row" id="pvTrust" hidden={!P}>
-              <div className="ringbig" id="pvRing">{!P ? "-" : verified && P.trust_score != null ? P.trust_score : verified ? "✓" : "-"}</div>
+              <div className="ringbig" id="pvRing">{!P ? "-" : verified && P.trust_score != null ? P.trust_score : badge ? "✓" : "-"}</div>
               <div>
-                <div style={{ fontWeight: "600", fontSize: "14px", display: "flex", alignItems: "center", gap: "6px" }} id="pvVerifyLine">{!P ? "" : verified ? "Verified by Synapse" : "Not yet verified"}</div>
-                <div className="dim" style={{ fontSize: "12.5px" }} id="pvVerifyNote">{!P ? "" : verified ? "What Synapse checked on this listing" : "Listed by the agency; Synapse has not run its checks on this home yet."}</div>
+                <div style={{ fontWeight: "600", fontSize: "14px", display: "flex", alignItems: "center", gap: "6px" }} id="pvVerifyLine">{!P ? "" : verified ? "Verified by Synapse" : badge ? "Verified" : "Not yet verified"}</div>
+                <div className="dim" style={{ fontSize: "12.5px" }} id="pvVerifyNote">{!P ? "" : verified ? "What Synapse checked on this listing" : badge ? "Listed by a verified agency." : "Listed by the agency; Synapse has not run its checks on this home yet."}</div>
               </div>
             </div>
             <div className="glance" id="pvGlance" hidden={!(P && P.description)}>{P && P.description ? P.description : ""}</div>
@@ -889,7 +891,7 @@ export function PropertyPage({ canvas }: { canvas: ReactNode }) {
               return (
                 <a key={r.id} href={"property.html?id=" + encodeURIComponent(r.id)}>
                   {img ? <Thumb src={img} loading="lazy" /> : <div className="simph"></div>}
-                  <div className="b"><div className="p">{naira(r.price)}</div><div className="t">{r.title || "Listing"}</div><div className="m">{r.verification_status === "verified" ? "Verified" : "Not yet verified"}</div></div>
+                  <div className="b"><div className="p">{naira(r.price)}</div><div className="t">{r.title || "Listing"}</div><div className="m">{showsVerified(r.verification_status) ? "Verified" : "Not yet verified"}</div></div>
                 </a>
               );
             })}</div>
@@ -970,7 +972,7 @@ export function PropertyPage({ canvas }: { canvas: ReactNode }) {
             <div className="verify-summary">
               <div className="verify-ring" id="pvChecksRing" style={checks ? { background: checks.bg } : undefined}><span>{checks ? checks.ring : "-"}</span></div>
               <div className="verify-summary-txt">
-                <b id="pvChecksHead">{checks ? checks.head : "Not yet verified"}</b>
+                <b id="pvChecksHead">{checks ? checks.head : ""}</b>
                 <p id="pvChecksNote">{checks ? checks.note : ""}</p>
               </div>
             </div>

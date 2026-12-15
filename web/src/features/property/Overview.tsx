@@ -2,6 +2,7 @@ import { fmtDate, joinPlace, naira, pricePeriod } from "@/lib/format";
 import { BAND_HOURS, CONDITION_LABEL, FURNISHED_LABEL, TITLE_LABEL } from "./labels";
 import type { Property } from "./types";
 import s from "./Property.module.css";
+import { showsVerified } from "@/shared/listingBadge";
 
 /** The facts a buyer reads first. Each appears only when the listing states it; nothing is invented. */
 function factsOf(p: Property): React.ReactNode[] {
@@ -26,6 +27,7 @@ function factsOf(p: Property): React.ReactNode[] {
 export function Overview({ p, exactAddress }: { p: Property; exactAddress: string | null }) {
   const place = exactAddress ? joinPlace([exactAddress, p.city, p.state]) : joinPlace([p.address, p.city, p.state]);
   const verified = p.verification_status === "verified";
+  const badge = showsVerified(p.verification_status);
   const amenities = (p.amenities ?? []).map((a) => String(a ?? "").trim()).filter(Boolean).slice(0, 30);
   return (
     <section className={s.card}>
@@ -35,13 +37,13 @@ export function Overview({ p, exactAddress }: { p: Property; exactAddress: strin
       <div className={s.loc}>{place}</div>
       <div className={s.facts}>{factsOf(p)}</div>
       <div className={s.trust}>
-        <div className={s.ring}>{verified && p.trust_score != null ? p.trust_score : verified ? "✓" : "-"}</div>
+        <div className={s.ring}>{verified && p.trust_score != null ? p.trust_score : badge ? "✓" : "-"}</div>
         <div>
-          <strong>{verified ? "Verified by Synapse" : "Not yet verified"}</strong>
+          <strong>{verified ? "Verified by Synapse" : badge ? "Verified" : "Not yet verified"}</strong>
           <div className={s.dim}>
             {verified
               ? `What Synapse checked on this listing${p.verified_at ? ` · ${fmtDate(p.verified_at)}` : ""}`
-              : "Listed by the agency; Synapse has not run its checks on this home yet."}
+              : badge ? "Listed by a verified agency." : "Listed by the agency; Synapse has not run its checks on this home yet."}
           </div>
         </div>
       </div>

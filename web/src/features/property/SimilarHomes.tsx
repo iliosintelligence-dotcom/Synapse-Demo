@@ -8,6 +8,7 @@ import { fetchSimilar } from "./queries";
 import type { SimilarHome } from "./types";
 import s from "./Property.module.css";
 import { Thumb } from "@/components/Thumb";
+import { showsVerified } from "@/shared/listingBadge";
 
 /** More live homes in the same city. Stays out of the page entirely unless it finds some. */
 export function SimilarHomes({ city, excludeId }: { city: string | null; excludeId: string }) {
@@ -31,7 +32,7 @@ export function SimilarHomes({ city, excludeId }: { city: string | null; exclude
               <div className={s.simBody}>
                 <div className={s.simPrice}>{naira(r.price)}</div>
                 <div className={s.simTitle}>{r.title ?? "Listing"}</div>
-                <div className={s.dim}>{r.verification_status === "verified" ? "Verified" : "Not yet verified"}</div>
+                <div className={s.dim}>{showsVerified(r.verification_status) ? "Verified" : "Not yet verified"}</div>
               </div>
             </a>
           );

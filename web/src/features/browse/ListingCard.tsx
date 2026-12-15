@@ -8,6 +8,7 @@ import { routes } from "@/lib/routes";
 import type { BrowseItem, DealInfo } from "./types";
 import s from "./Browse.module.css";
 import { Thumb } from "@/components/Thumb";
+import { showsVerified, badgeStatus } from "@/shared/listingBadge";
 
 const DEAL_WORD: Record<string, string> = {
   off_plan: "Off-plan", joint_venture: "Joint venture", development_financing: "Investment", rent_to_own: "Rent to own", lease: "Long lease", shortlet: "Short-let",
@@ -58,8 +59,8 @@ interface Props {
 }
 
 export function ListingCard({ l, saved, compareOn, picked, onSave, onPick, onOpen }: Props) {
-  const v = VERIFY[l.vstatus ?? ""] ?? { cls: "chipUnv", text: "◌ Not verified" };
-  const verified = l.vstatus === "verified";
+  const v = VERIFY[badgeStatus(l.vstatus)] ?? { cls: "chipUnv", text: "◌ Not verified" };
+  const verified = showsVerified(l.vstatus);
   const href = `/property/?id=${encodeURIComponent(l.id)}`;
   const deal = dealLine(l.dealInfo, l.currency);
   const exp = expiryText(l.expiresAt);

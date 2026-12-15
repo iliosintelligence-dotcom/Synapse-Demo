@@ -9,6 +9,7 @@ import { SUPABASE_URL as SUPABASE_URL_ENV, SUPABASE_KEY as SUPABASE_KEY_ENV } fr
  */
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Thumb } from "@/components/Thumb";
+import { showsVerified } from "@/shared/listingBadge";
 
 const SUPABASE_URL = SUPABASE_URL_ENV;
 const ANON_KEY = SUPABASE_KEY_ENV;
@@ -84,7 +85,7 @@ function Listing({ p }: { p: Prop }) {
   const img = cover(p.property_media);
   const area = (p.area_name || "").trim();
   const where = [area.length <= 40 && !/\n/.test(area) ? area : "", p.city].filter(Boolean).join(", ");
-  const meta = [p.bedrooms ? p.bedrooms + " bed" : "", p.verification_status === "verified" ? "Verified" : "Not yet verified"].filter(Boolean).join(" · ");
+  const meta = [p.bedrooms ? p.bedrooms + " bed" : "", showsVerified(p.verification_status) ? "Verified" : "Not yet verified"].filter(Boolean).join(" · ");
   return (
     <a className="ap-l" href={"property.html?id=" + encodeURIComponent(p.id)}>
       <div className="ph">{img ? <Thumb src={img} loading="lazy" /> : "No photo yet"}</div>

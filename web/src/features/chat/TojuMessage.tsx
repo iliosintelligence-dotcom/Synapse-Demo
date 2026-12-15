@@ -11,6 +11,7 @@ import { quickAnswers } from "./quick";
 import { loadFeedback, loadPins, savePins, saveFeedback, type Rating } from "./storage";
 import type { ChatMessage, Pin } from "./types";
 import s from "./Chat.module.css";
+import { showsVerified } from "@/shared/listingBadge";
 
 /** The time of an action, from outside the component so rendering stays pure. */
 const now = () => Date.now();
@@ -130,7 +131,7 @@ export function TojuMessage({ m, live, onQuick, greeting }: { m: ChatMessage; li
                 <div>
                   <div className={s.pprice}>{naira(x.price)}{{ per_year: "/yr", per_month: "/mo", per_night: "/night" }[x.pricePeriod ?? ""] ?? ""}</div>
                   <div className={s.pttl}>{x.title}</div>
-                  <div className={s.vrow}><span className={s.vchip}>{VERIFY[x.verificationStatus ?? ""] ?? (x.verified ? "✓ Verified" : "◌ Not verified")}</span></div>
+                  <div className={s.vrow}><span className={s.vchip}>{showsVerified(x.verificationStatus ?? x.verified) ? "✓ Verified" : VERIFY[x.verificationStatus ?? ""] ?? "◌ Not verified"}</span></div>
                   <div className={s.pmeta}><span title="Property Confidence: how much of our verification this home has passed">Confidence {Number(x.trustScore) || 0}</span> · {x.city}{x.yieldPct != null && x.yieldPct > 0 ? ` · ${x.yieldPct}% yield` : ""}</div>
                   {x.why && <div className={s.watch}><b>Recommended, </b>{x.why}</div>}
                   {x.whatToWatch && x.whatToWatch !== "No major synthetic flags" && <div className={s.watch}><b>Worth checking, </b>{x.whatToWatch}</div>}

@@ -5,6 +5,7 @@ import { naira } from "@/lib/format";
 import { askVerdict } from "./queries";
 import type { BrowseItem } from "./types";
 import s from "./Browse.module.css";
+import { showsVerified } from "@/shared/listingBadge";
 
 /** Side by side. The best value in each numeric row is marked. Escape closes; the page behind stops scrolling while it is open. */
 export function CompareSheet({ items, visitorId, onClose }: { items: BrowseItem[]; visitorId: string | null; onClose: () => void }) {
@@ -50,7 +51,7 @@ export function CompareSheet({ items, visitorId, onClose }: { items: BrowseItem[
               <tr><td className={s.h}>Property confidence</td>{items.map((l) => <td key={l.id}>{l.score == null ? "-" : <span className={l.score === bestScore ? s.best : ""}>{l.score}</span>}</td>)}</tr>
               <tr><td className={s.h}>Deal</td>{items.map((l) => <td key={l.id}>{l.deal}</td>)}</tr>
               <tr><td className={s.h}>Where</td>{items.map((l) => <td key={l.id}>{l.loc}</td>)}</tr>
-              <tr><td className={s.h}>Verified</td>{items.map((l) => <td key={l.id}>{l.vstatus === "verified" ? "Yes" : "Not yet"}</td>)}</tr>
+              <tr><td className={s.h}>Verified</td>{items.map((l) => <td key={l.id}>{showsVerified(l.vstatus) ? "Yes" : "Not yet"}</td>)}</tr>
             </tbody>
           </table>
         </div>

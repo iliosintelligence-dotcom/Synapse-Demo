@@ -1,5 +1,6 @@
 /* eslint-disable */
 // @ts-nocheck
+import { showsVerified } from "@/shared/listingBadge";
 /* Was public/app/matches-shared.js, a script of its own fetched by every page that used it. It is part of the app's code now:
    AfterHydration calls run() at the same point in the page's script order as the file used to load, so it behaves as before. */
 export function run() {
@@ -232,6 +233,7 @@ export function run() {
     return (window.SynIcons && SynIcons.has(name)) ? SynIcons.svg(name) : fallback;
   }
   function verifyChip(v) {
+    if (showsVerified(v)) return '<span class="chip chip-pass">' + icon('verified', '✓') + ' Verified</span>';
     if (v === 'unverified') return '<span class="chip chip-unv">' + icon('unverified', '◌') + ' Not verified</span>';
     if (v === 'in_progress') return '<span class="chip chip-prog">' + icon('pending', '◷') + ' Still checking</span>';
     /* Only an explicit 'verified' earns the badge (Greptile audit): a listing
@@ -387,7 +389,7 @@ export function run() {
     const cmpBox = o.compare
       ? `<label class="cmpbox"><input type="checkbox" data-cmp="${esc(l.id)}" ${picked.has(l.id) ? 'checked' : ''}/>compare</label>`
       : '';
-    const isVerified = l.vstatus === 'verified';
+    const isVerified = showsVerified(l.vstatus);
     /* One rule: this line appears only when there is a score to show.
        It used to restate verification status in every case, which made each
        card say the same thing three times -- the chip at the top, the why-line
@@ -536,7 +538,7 @@ export function run() {
         lat: c[0], lng: c[1],
         price: money(l.priceN, l.currency),
         beds: bedLabel(l),
-        verified: (l.vstatus || '') === 'verified',
+        verified: showsVerified(l.vstatus),
         title: l.ttl || l.title || '',
         loc: l.loc || l.city || '',
         img: l.img || '',

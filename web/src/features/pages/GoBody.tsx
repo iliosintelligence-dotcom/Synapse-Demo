@@ -8,6 +8,7 @@ import { SUPABASE_URL as SUPABASE_URL_ENV, SUPABASE_KEY as SUPABASE_KEY_ENV } fr
  * account that has not posted anything yet are two different nothings, and the page says which.
  */
 import { Fragment, useEffect, useState } from "react";
+import { showsVerified } from "@/shared/listingBadge";
 
 const SUPABASE_URL = SUPABASE_URL_ENV;
 const ANON_KEY = SUPABASE_KEY_ENV;
@@ -51,12 +52,12 @@ function Card({ r }: { r: Home }) {
   if (r.bedrooms) bits.push(r.bedrooms + " bed" + (r.bedrooms === 1 ? "" : "s"));
   if (r.city) bits.push(r.city);
   /* The badge says what is true, both ways round: verified on the photo, unverified stated plainly in the facts. */
-  if (!r.verified) bits.push("Not yet verified");
+  if (!showsVerified(r.verified)) bits.push("Not yet verified");
   return (
     <a className="home" href={hrefFor(r)}>
       <div className="ph">
         {r.image_url ? (broken ? null : <img src={r.image_url} alt="" loading="lazy" onError={() => setBroken(true)} />) : <span className="none">No photo yet</span>}
-        {r.verified ? <span className="tag"><span className="mk" aria-hidden="true">✦</span>Verified</span> : null}
+        {showsVerified(r.verified) ? <span className="tag"><span className="mk" aria-hidden="true">✦</span>Verified</span> : null}
       </div>
       <div className="body">
         <div className="price">{price(r.price, r.currency)}{r.listing_type === "rent" ? <span className="per">/yr</span> : null}</div>
@@ -64,7 +65,7 @@ function Card({ r }: { r: Home }) {
         {bits.length ? (
           <div className="meta">
             {bits.map((b, i) => (
-              <Fragment key={i}>{i ? " · " : ""}{!r.verified && i === bits.length - 1 ? <span className="unv">{b}</span> : b}</Fragment>
+              <Fragment key={i}>{i ? " · " : ""}{!showsVerified(r.verified) && i === bits.length - 1 ? <span className="unv">{b}</span> : b}</Fragment>
             ))}
           </div>
         ) : null}

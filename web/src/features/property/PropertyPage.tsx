@@ -18,6 +18,7 @@ import { WhatWeChecked } from "./WhatWeChecked";
 import { fetchExactAddress, fetchProperty, recordChannelTouch } from "./queries";
 import type { Property } from "./types";
 import s from "./Property.module.css";
+import { showsVerified } from "@/shared/listingBadge";
 
 export function PropertyPage({ id }: { id: string }) {
   const [p, setP] = useState<Property | null | undefined>(undefined); // undefined = loading, null = not found
@@ -67,7 +68,7 @@ export function PropertyPage({ id }: { id: string }) {
       <a className={s.back} href={routes.browse()}>← Back to matches</a>
       <div className={s.layout}>
         <div className={s.left}>
-          <Gallery media={p.property_media} verified={p.verification_status === "verified"} />
+          <Gallery media={p.property_media} verified={showsVerified(p.verification_status)} />
           <Overview p={p} exactAddress={exact} />
         </div>
         <div className={s.right}>

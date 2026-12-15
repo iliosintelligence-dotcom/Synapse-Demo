@@ -1,6 +1,7 @@
 import { naira } from "@/lib/format";
 import type { Prefs } from "./local";
 import type { BrowseItem } from "./types";
+import { showsVerified } from "@/shared/listingBadge";
 
 /** Keyword search across title, place, deal and price. "under 150m" / "below 90" caps the price; every other word must appear. */
 function matchesSearch(l: BrowseItem, query: string): boolean {
@@ -25,7 +26,7 @@ export function applyFilters(items: BrowseItem[], prefs: Prefs, query: string, a
     (l) =>
       matchesSearch(l, query) &&
       (prefs.deal === "all" || l.cats.includes(prefs.deal)) &&
-      (!prefs.verifiedOnly || l.vstatus === "verified") &&
+      (!prefs.verifiedOnly || showsVerified(l.vstatus)) &&
       (!areaIds || areaIds.has(l.id)),
   );
 }

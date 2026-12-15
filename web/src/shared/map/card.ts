@@ -1,3 +1,4 @@
+import { showsVerified } from "@/shared/listingBadge";
 /* Was public/app/map/card.js, a script of its own fetched by every page that used it. It is part of the app's code now:
    AfterHydration calls run() at the same point in the page's script order as the file used to load, so it behaves as before. */
 export function run() {
@@ -292,7 +293,7 @@ export function run() {
       /* Verification is the one claim on this card that must never be
          decorative: it is the thing Synapse is for. An unverified home says so
          plainly rather than being left blank and read as verified. */
-      const ver = (p.verified === true || p.verified === 'true');
+      const ver = showsVerified(p.verified);
       q('[data-chips]').innerHTML =
         '<span class="syn-mcard-chip">' + esc(p.beds || '-') + '</span>'
         + '<span class="syn-mcard-chip ' + (ver ? 'ok' : 'no') + '">'

@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { shapeMatch, shapeRow } from "./shape";
 import type { BrowseItem, FeedRow, TojuMatch } from "./types";
+import { showsVerified } from "@/shared/listingBadge";
 
 const FEED_SELECT =
   "id,title,city,state,listing_type,price_period,property_type,verification_status,price,bedrooms,bathrooms,area_sqm,trust_score,expires_at,listed_at,currency,area_name,latitude,longitude,deal_structure,build_stage,handover_date,build_progress_pct,payment_plan,deposit_pct,instalment_months,units_available,plot_count,plot_size_sqm,min_investment,property_media(url,display_order,media_type),neighbourhoods(name),agencies(name,logo_url,brand_color,brand_font,cac_number,cac_certificate_on_file)";
@@ -21,7 +22,7 @@ export async function fetchFeed(): Promise<{ items: BrowseItem[]; total: number;
     slice((q) => q.eq("property_type", "shared"), 200),
   ]);
   const rows = [...verified, ...rest, ...shared];
-  return { items: rows.map(shapeRow), total: rows.length, verified: rows.filter((r) => r.verification_status === "verified").length };
+  return { items: rows.map(shapeRow), total: rows.length, verified: rows.filter((r) => showsVerified(r.verification_status)).length };
 }
 
 /** What this visitor's conversation with Tayo has matched so far. `criteria` is set once a real session exists. */

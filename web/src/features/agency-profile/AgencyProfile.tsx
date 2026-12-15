@@ -9,6 +9,7 @@ import type { Agency, PropertyCard } from "@/lib/types";
 import { fetchAgency, fetchAgencyListings } from "./queries";
 import s from "./AgencyProfile.module.css";
 import { Thumb } from "@/components/Thumb";
+import { showsVerified } from "@/shared/listingBadge";
 
 type Kind = "sale" | "rent" | "land" | "shortlet";
 const KIND_LABEL: Record<Kind, string> = { sale: "For sale", rent: "For rent", land: "Land", shortlet: "Shortlet" };
@@ -145,7 +146,7 @@ export function AgencyProfile({ id }: { id: string }) {
 function ListingTile({ p }: { p: PropertyCard }) {
   const img = coverOf(p.property_media);
   const place = [p.area_name && p.area_name.length <= 40 ? p.area_name : "", p.city].filter(Boolean).join(", ");
-  const meta = [p.bedrooms ? `${p.bedrooms} bed` : "", p.verification_status === "verified" ? "Verified" : "Not yet verified"].filter(Boolean).join(" · ");
+  const meta = [p.bedrooms ? `${p.bedrooms} bed` : "", showsVerified(p.verification_status) ? "Verified" : "Not yet verified"].filter(Boolean).join(" · ");
   return (
     <a className={s.listing} href={routes.property(p.id)}>
       <div className={s.photo}>

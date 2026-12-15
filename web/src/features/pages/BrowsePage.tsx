@@ -15,6 +15,7 @@ import { SUPABASE_URL as SUPABASE_URL_ENV, SUPABASE_KEY as SUPABASE_KEY_ENV } fr
  */
 import { useEffect, useRef, useState } from "react";
 import { usePageScripts } from "@/legacy/usePageScripts";
+import { showsVerified } from "@/shared/listingBadge";
 
 const SUPABASE_URL = SUPABASE_URL_ENV;
 const ANON_KEY = SUPABASE_KEY_ENV;
@@ -166,7 +167,7 @@ export function BrowsePage() {
       setLoad("ready");
       if (sessionView.current || !rows.length) return;
       setItems(rows.map(shapeRow));
-      setCount("<b>" + rows.length + "</b> live · <b>" + rows.filter((r: any) => r.verification_status === "verified").length + "</b> verified");
+      setCount("<b>" + rows.length + "</b> live · <b>" + rows.filter((r: any) => showsVerified(r.verification_status)).length + "</b> verified");
     }).catch(() => { if (!sessionView.current) { setLoad("failed"); setItems([]); } });
     const online = () => { setLoad((l) => { if (l === "failed") location.reload(); return l; }); };
     window.addEventListener("online", online);
@@ -215,7 +216,7 @@ export function BrowsePage() {
   const newest = (a: Item, b: Item) => String(b.listedAt || "").localeCompare(String(a.listedAt || ""));
   const sorted = items.slice().sort((a, b) => (sort === "price" ? a.priceN - b.priceN : sort === "trust" ? (b.score || 0) - (a.score || 0) : scored ? (b.match || 0) - (a.match || 0) : newest(a, b)));
   const shown = sorted.filter((l) => matchesSearch(l, q, naira) && (deal === "all" || (l.cats || [l.kind || "sale"]).includes(deal))
-    && (!verifiedOnly || l.vstatus === "verified") && (!areaIds || areaIds.has(l.id)));
+    && (!verifiedOnly || showsVerified(l.vstatus)) && (!areaIds || areaIds.has(l.id)));
   const loadingView = (load === "loading" && !session && items.length === 0) || (!sm && load === "ready" && items.length > 0);
   const pickedNow = compareOn ? picked : new Set<string>();
   const fresh = lastVisit.current ? shown.filter((l) => { const t = l.listedAt ? Date.parse(l.listedAt) : NaN; return Number.isFinite(t) && t > (lastVisit.current as number); }) : [];
